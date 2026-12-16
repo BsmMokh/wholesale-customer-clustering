@@ -1,5 +1,11 @@
 # Wholesale customer clustering
 
+**[INST414 final project — Which Wholesale Customers Should Get the First Call?](final_project/)**
+
+The final project extends the original analysis with logistic regression, five-fold cross-validation and 100 repeated splits. The [project folder](final_project/) includes the data, Python scripts, charts, [account shortlist](final_project/results/shortlist.csv) and instructions to reproduce the results.
+
+## Original Module 3 analysis
+
 A simple K-means analysis for INST414 Module 3.
 
 **Question:** Can a wholesale account manager use purchasing patterns to choose better product bundles than business type alone?
