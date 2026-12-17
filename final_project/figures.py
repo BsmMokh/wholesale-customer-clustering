@@ -1,5 +1,6 @@
-"""Render standalone Medium graphics from analysis output. No external assets."""
+"""Make the two charts and the customer table for the report."""
 import matplotlib
+# Save the charts as files without opening a window for each one.
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
@@ -21,6 +22,7 @@ def save(fig, path):
 
 
 def pair(out, rows):
+    # These two customers spent almost the same total on different mixes of products.
     fig = plt.figure(figsize=(10, 3.95))
     title(fig, "Two accounts, just 21 units apart",
           "Annual spending across the three proposed categories, in monetary units")
@@ -28,6 +30,7 @@ def pair(out, rows):
     ax.set_xlim(-4200, 29300)
     ax.set_ylim(-.7, 2.05)
     ax.axis("off")
+    # Use the same order and colors for the legend and both bars.
     keys = ["Grocery", "Milk", "Detergents_Paper"]
     for x, name, col in zip([0, 8000, 13200], ["Groceries", "Milk", "Detergents and paper"],
                              [TEAL, BLUE, GOLD]):
@@ -36,10 +39,12 @@ def pair(out, rows):
     ax.text(29200, 1.76, "Total", ha="right", va="center", fontsize=14, weight="bold")
     for y, idx in [(1, 421), (0, 254)]:
         ax.text(-4200, y, f"Row {idx}", fontsize=15, va="center", weight="bold")
+        # Start each section of the bar where the previous category ended.
         left = 0
         for key, col in zip(keys, [TEAL, BLUE, GOLD]):
             amount = int(rows.loc[idx, key])
             ax.barh(y, amount, left=left, height=.65, color=col)
+            # Move the label below the bar if the section is too narrow.
             if amount > 2000:
                 ax.text(left+amount/2, y, f"{amount:,}", ha="center", va="center",
                         color=INK if col == GOLD else "white", fontsize=15, weight="bold")
@@ -53,6 +58,7 @@ def pair(out, rows):
 
 
 def profiles(out, med):
+    # Compare the 18 shortlisted accounts with the other 36 in the same group.
     fig = plt.figure(figsize=(10, 5.7))
     title(fig, "The biggest gaps are in groceries and supplies",
           "Median annual spending per account, in monetary units")
@@ -60,6 +66,7 @@ def profiles(out, med):
     ax.set_xlim(-5500, 20500)
     ax.set_ylim(-.85, 6.4)
     ax.axis("off")
+    # Add guide lines so readers can estimate amounts from the dots.
     for x in [0, 5000, 10000]:
         ax.plot([x,x], [-.42,5.4], color=RULE, zorder=0)
         ax.text(x,-.76, f"{x:,}", ha="center", fontsize=12, color=MID)
@@ -70,8 +77,10 @@ def profiles(out, med):
     for i,(key,name) in enumerate([("Grocery","Groceries"),("Detergents_Paper","Detergents\nand paper"),
                 ("Milk","Milk"),("Fresh","Fresh"),("Frozen","Frozen"),("Delicassen","Deli")]):
         y = 5-i
+        # Each row shows the two groups' median spending on one category.
         a,b = med.loc[key, ["shortlist","other"]]
         ax.text(-5500,y,name,va="center", fontsize=14, weight="bold" if i < 2 else "normal")
+        # A longer line means a bigger gap between the two medians.
         ax.plot([a,b],[y,y],color="#A8B9BE",lw=3,zorder=1)
         for v,x,col,m in [(a,16000,TEAL,"o"),(b,20450,BLUE,"D")]:
             ax.scatter(v,y,color=col,marker=m,s=135,edgecolor="white",zorder=2)
@@ -81,6 +90,7 @@ def profiles(out, med):
 
 
 def table(out, short):
+    # The accounts that made the list most often are already sorted to the top.
     fig = plt.figure(figsize=(10, 10.4))
     title(fig, "14 of the 18 accounts made the list every time",
           "All 18 are recorded as Horeca. The original model predicted retail for each.")
@@ -88,6 +98,7 @@ def table(out, short):
     ax.set_xlim(0,100)
     ax.set_ylim(-.5,18.8)
     ax.axis("off")
+    # Use the same five column positions for the headings and the numbers.
     xx = [2,31,49,76,98]
     ax.axhspan(17.5,18.8,color=INK)
     for i,s in enumerate(["Row","Groceries","Milk","Detergents\nand paper","Times listed\nout of 100"]):
@@ -95,8 +106,10 @@ def table(out, short):
                 color="white",weight="bold",fontsize=14)
     for j,(idx,r) in enumerate(short.iterrows()):
         y = 17-j
+        # Shade every other row so it's easier to read across the table.
         if j%2==0:
             ax.axhspan(y-.5,y+.5,color=LIGHT)
+        # Draw a line below the 14 accounts that made the list in all 100 runs.
         if j==14:
             ax.axhline(y+.5, color=TEAL,lw=1.5)
         values = [idx,r.Grocery,r.Milk,r.Detergents_Paper,r.retail_calls_of_100]
